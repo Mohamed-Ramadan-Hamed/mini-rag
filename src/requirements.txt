@@ -4,4 +4,6 @@ python-multipart==0.0.26
 python-dotenv==1.2.2
 pydantic-settings==2.14.0
 aiofiles==25.1.0
+langchain==1.7.1
+pymupdf==2.3.0
 
