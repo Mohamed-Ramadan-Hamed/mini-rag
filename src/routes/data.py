@@ -1,7 +1,6 @@
-from fastapi import FastAPI, APIRouter, Depends, UploadFile, status
+from fastapi import APIRouter, Depends, UploadFile, status
 from fastapi.responses import JSONResponse
-import  os
-from helpers.config import get_settings, Settings
+from helpers.config import get_settings
 from controllers import DataController, ProjectController
 import aiofiles
 from models import ResponseSignal
@@ -16,7 +15,6 @@ data_router = APIRouter(
 
 @data_router.post("/upload/{project_id}")
 async def upload_data(project_id: str, file: UploadFile, app_settings = Depends(get_settings)):
-
     data_controller = DataController()
     is_valid, result_signal = data_controller.validate_file(file=file)
 
@@ -26,9 +24,9 @@ async def upload_data(project_id: str, file: UploadFile, app_settings = Depends(
             content={"message": result_signal} 
         )
     
-    project_dir_path = ProjectController().get_project_path(project_id=project_id)
-    file_path = data_controller.generate_unique_filename(orig_filename=file.filename, project_id=project_id)
-
+    project_dir_path = ProjectController().get_project_path(project_id)
+    file_path = data_controller.generate_unique_filename(
+            orig_filename=file.filename or "file", project_id=project_id)
 
     try:
         async with aiofiles.open(file_path, 'wb') as f:
