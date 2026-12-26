@@ -1,5 +1,5 @@
 from .BaseDataModel import BaseDataModel
-from db_schemes import Project
+from .db_schemes import Project
 from .enums.DataBaseEnum import DataBaseEnum
 
 class ProjectModel(BaseDataModel):
@@ -7,11 +7,15 @@ class ProjectModel(BaseDataModel):
         super().__init__(db_client)
         self.collection = self.db_client[DataBaseEnum.COLLECTION_PROJECT_NAME.value]
 
-    async def create_project(self, project: Project):
-        result = await self.collection.insert_one(project.dict())
-        project._id = result.inserted_id
 
-        return result
+    async def create_project(self, project: Project):
+        result = await self.collection.insert_one(
+            project.dict(by_alias=True, exclude_none=True)
+        )
+        project.id = result.inserted_id
+
+        return project
+
 
     async def get_project_or_create_one(self, project_id: str):
         record = await self.collection.find_one({
@@ -31,7 +35,7 @@ class ProjectModel(BaseDataModel):
         if page_size <= 0:
             raise ValueError("page_size must be greater than 0")
 
-        total_documents = await self.connection.count_documents({})
+        total_documents = await self.collection.count_documents({})
         total_page = total_documents // page_size
 
         if total_documents % page_size > 0:
